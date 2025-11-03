@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Users, Wallet, TrendingDown, TrendingUp } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const Dashboard = () => {
+   const navigate = useNavigate();
   const [summary, setSummary] = useState({
     dateEN: "2025-10-30",
     dateNP: "2082-07-13",
@@ -57,9 +59,12 @@ const Dashboard = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-center mb-10">
         
-        <button className="mt-4 md:mt-0 bg-blue-600 text-white px-6 py-2.5 rounded-xl hover:bg-blue-700 shadow-md transition-all">
-          + Add Ticket
-        </button>
+       <button
+        onClick={() => navigate("/tickets")}
+        className="mt-4 bg-blue-600 text-white px-6 py-2.5 rounded-xl hover:bg-blue-700 shadow-md transition-all"
+      >
+        + Add Ticket
+      </button>
       </div>
 
       {/* Summary Cards */}

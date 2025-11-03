@@ -1,14 +1,14 @@
 import express from "express";
 import {
   addTicket,
-  getTodayTicketsController,
-  printTicket,
+  getTodayTickets,
+  getTicketById,
 } from "../controllers/ticketController.js";
 
 const router = express.Router();
 
 router.post("/add", addTicket);
-router.get("/today", getTodayTicketsController);
-router.get("/print/:id", printTicket);
+router.get("/today", getTodayTickets);
+router.get("/print/:id", getTicketById);
 
 export default router;

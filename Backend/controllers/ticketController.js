@@ -1,75 +1,112 @@
-import {
-  createTicket,
-  getTodayTickets,
-  getTicketById,
-  getTodayCount,
-} from "../models/TicketModel.js";
-import { getPriceByType } from "../models/TicketTypeModel.js";
-import { getTodayDates } from "../utils/dateUtils.js";
+import db from "../config/db.js";
 
-const INR_TO_NPR_RATE = 1.6;
+// 🟢 Add Ticket
+export const addTicket = (req, res) => {
+  const {
+    name,
+    type,
+    ticketPriceINR,
+    totalINR,
+    totalNPR,
+    time,
+    englishDate,
+    nepaliDate,
+    expenses,
+  } = req.body;
 
-// 🎟️ Add Ticket
-export const addTicket = async (req, res) => {
-  try {
-    const { name, type } = req.body;
-    if (!name || !type)
-      return res.status(400).json({ message: "All fields required" });
+  if (!name || !type || !ticketPriceINR) {
+    return res.status(400).json({ success: false, message: "Missing fields" });
+  }
 
-    const priceINR = await getPriceByType(type);
-    if (!priceINR)
-      return res.status(400).json({ message: "Invalid ticket type" });
+  // 🧾 Convert expenses array/object to readable string
+  let expenseText = "";
+  if (Array.isArray(expenses)) {
+    expenseText = expenses.map((e) => `${e.name}: ₹${e.cost}`).join(", ");
+  } else if (typeof expenses === "string") {
+    expenseText = expenses;
+  }
 
-    const priceNPR = (priceINR * INR_TO_NPR_RATE).toFixed(2);
-    const { englishDate, nepaliDate } = getTodayDates();
+  const sql = `
+    INSERT INTO tickets 
+    (name, type, ticketPriceINR, totalINR, totalNPR, time, englishDate, nepaliDate, expenses)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `;
 
-    const todayCount = await getTodayCount();
-    const ticketNumber = String(todayCount + 1).padStart(3, "0");
-    const time = new Date().toLocaleTimeString("en-IN", {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-
-    const newTicket = {
-      ticketId: ticketNumber,
+  db.query(
+    sql,
+    [
       name,
       type,
-      priceINR,
-      priceNPR,
+      ticketPriceINR,
+      totalINR,
+      totalNPR,
       time,
-      dateEnglish: englishDate,
-      dateNepali: nepaliDate,
-    };
+      englishDate,
+      nepaliDate,
+      expenseText,
+    ],
+    (err, result) => {
+      if (err) {
+        console.error("❌ Database Error:", err);
+        return res
+          .status(500)
+          .json({ success: false, message: "Database error" });
+      }
 
-    await createTicket(newTicket);
-
-    res.status(201).json({ success: true, ticket: newTicket });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
+      res.json({
+        success: true,
+        message: "✅ Ticket added successfully",
+        ticketId: result.insertId,
+      });
+    }
+  );
 };
 
-// 📋 Get Today’s Tickets
-export const getTodayTicketsController = async (req, res) => {
-  try {
-    const tickets = await getTodayTickets();
-    res.json({ tickets });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
+// 🟡 Get Today's Tickets
+export const getTodayTickets = (req, res) => {
+  const today = new Date().toLocaleDateString("en-GB"); // e.g. 03/11/2025
+
+  const sql = `SELECT * FROM tickets WHERE englishDate = ? ORDER BY id DESC`;
+  db.query(sql, [today], (err, results) => {
+    if (err) {
+      console.error("❌ Database Error:", err);
+      return res
+        .status(500)
+        .json({ success: false, message: "Database error" });
+    }
+
+    // No need for JSON parsing — expenses are simple text now
+    const formatted = results.map((t) => ({
+      ...t,
+      expenses: t.expenses || "—",
+    }));
+
+    res.json({ success: true, tickets: formatted });
+  });
 };
 
-// 🖨️ Print Ticket
-export const printTicket = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const ticket = await getTicketById(id);
-    if (!ticket) return res.status(404).json({ message: "Ticket not found" });
+// 🟣 Get Ticket by ID (Print View)
+export const getTicketById = (req, res) => {
+  const { id } = req.params;
+  const sql = `SELECT * FROM tickets WHERE id = ?`;
 
-    ticket.barcode = `https://api.qrserver.com/v1/create-qr-code/?data=${ticket.ticket_id}`;
-    res.json({ ticket });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
+  db.query(sql, [id], (err, results) => {
+    if (err) {
+      console.error("❌ Database Error:", err);
+      return res
+        .status(500)
+        .json({ success: false, message: "Database error" });
+    }
+
+    if (results.length === 0) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Ticket not found" });
+    }
+
+    const ticket = results[0];
+    ticket.expenses = ticket.expenses || "—";
+
+    res.json({ success: true, ticket });
+  });
 };
-

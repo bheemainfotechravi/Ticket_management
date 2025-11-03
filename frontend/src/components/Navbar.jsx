@@ -7,7 +7,7 @@ const Navbar = () => {
   const navItems = [
     { name: "Dashboard", path: "/" },
     { name: "Tickets", path: "/tickets" },
-    { name: "Expenses", path: "/expenses" },
+
     { name: "Summary", path: "/summary" },
     { name: "History", path: "/history" },
     { name: "Settings", path: "/settings" },

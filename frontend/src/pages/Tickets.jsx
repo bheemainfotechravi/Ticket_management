@@ -187,8 +187,7 @@ const Tickets = () => {
           >
             <option>Male</option>
             <option>Female</option>
-            <option>Child</option>
-            <option>Family</option>
+         
           </select>
         </div>
 

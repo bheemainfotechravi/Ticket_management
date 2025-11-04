@@ -1,6 +1,6 @@
 import db from "../config/db.js";
 
-export const createTicketTable = () => {
+export const createTicketTable = async () => {
   const sql = `
     CREATE TABLE IF NOT EXISTS tickets (
       id INT AUTO_INCREMENT PRIMARY KEY,
@@ -12,11 +12,13 @@ export const createTicketTable = () => {
       time VARCHAR(20),
       englishDate VARCHAR(20),
       nepaliDate VARCHAR(20),
-      expenses JSON
+      expenses TEXT
     )
   `;
-  db.query(sql, (err) => {
-    if (err) console.log("❌ Error creating table:", err);
-    else console.log("✅ Tickets table ready");
-  });
+  try {
+    await db.query(sql);
+    console.log("✅ Tickets table ready");
+  } catch (err) {
+    console.error("❌ Error creating tickets table:", err);
+  }
 };

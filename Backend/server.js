@@ -2,7 +2,10 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import db from "./config/db.js";
+import { createTicketTable } from "./models/ticketModel.js";
+
 import ticketRoutes from "./routes/ticketRoutes.js";
+import summaryRoutes from "./routes/summaryRoutes.js";
 
 dotenv.config();
 const app = express();
@@ -10,10 +13,14 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// ✅ Routes
-app.use("/api/tickets", ticketRoutes);
+// Initialize table
+createTicketTable();
 
-// 🌍 Default Route
+// Routes
+app.use("/api/tickets", ticketRoutes);
+app.use("/api", summaryRoutes);
+
+// Default route
 app.get("/", (req, res) => {
   res.send("🎟️ Skating Park Backend is Running...");
 });

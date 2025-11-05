@@ -1,16 +1,21 @@
-import mysql from "mysql2/promise";
+import mysql from "mysql2";
 import dotenv from "dotenv";
+
 dotenv.config();
 
-const db = mysql.createPool({
-  host: process.env.DB_HOST,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-});
+// ✅ Create a promise-based pool connection
+const db = mysql
+  .createPool({
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+  })
+  .promise(); // <-- this enables async/await
 
-db.getConnection()
+// ✅ Test connection
+db.query("SELECT 1")
   .then(() => console.log("✅ MySQL Connected Successfully"))
-  .catch((err) => console.error("❌ Database Connection Failed:", err));
+  .catch((err) => console.error("❌ MySQL Connection Failed:", err));
 
 export default db;

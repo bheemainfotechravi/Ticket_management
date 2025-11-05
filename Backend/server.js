@@ -6,6 +6,7 @@ import { createTicketTable } from "./models/ticketModel.js";
 
 import ticketRoutes from "./routes/ticketRoutes.js";
 import summaryRoutes from "./routes/summaryRoutes.js";
+import historyRoutes from "./routes/historyRoutes.js"; // ✅ New route added
 
 dotenv.config();
 const app = express();
@@ -19,6 +20,10 @@ createTicketTable();
 // Routes
 app.use("/api/tickets", ticketRoutes);
 app.use("/api", summaryRoutes);
+
+app.use("/api/history", historyRoutes);
+
+
 
 // Default route
 app.get("/", (req, res) => {

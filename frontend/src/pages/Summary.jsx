@@ -74,13 +74,13 @@ const Summary = () => {
   }, [selectedDate]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 p-6 md:p-10">
+    <div className="min-h-screen p-6 md:p-10">
       <motion.h1
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        className="text-4xl font-extrabold text-center mb-10 bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent drop-shadow-sm"
+        className=" uppercase text-4xl font-extrabold text-center mb-10 bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent drop-shadow-sm"
       >
-        📊 Daily Summary Dashboard
+         Daily Summary Dashboard
       </motion.h1>
 
       {/* Date Picker */}
@@ -227,7 +227,7 @@ const Summary = () => {
           </motion.div>
 
           {/* Final Profit Summary */}
-          <motion.div
+          {/* <motion.div
             whileHover={{ scale: 1.02 }}
             className="bg-gradient-to-r from-green-50 to-blue-50 mt-10 p-6 rounded-2xl text-center shadow-md border border-gray-200"
           >
@@ -240,7 +240,7 @@ const Summary = () => {
                 ₹{summary.profitINR} / ₨{summary.profitNPR}
               </span>
             </p>
-          </motion.div>
+          </motion.div> */}
         </>
       )}
     </div>
@@ -248,3 +248,5 @@ const Summary = () => {
 };
 
 export default Summary;
+
+

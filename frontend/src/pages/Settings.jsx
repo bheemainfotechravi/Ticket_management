@@ -13,29 +13,43 @@ const Settings = () => {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
 
-  // 🟢 Fetch Settings from backend
-  useEffect(() => {
-    const fetchSettings = async () => {
-      try {
-        const res = await fetch("http://localhost:5000/api/settings/rate");
-        const data = await res.json();
-        if (data.success) setSettings(data.settings);
-      } catch (err) {
-        console.error("Error fetching settings:", err);
-      } finally {
-        setLoading(false);
+  // 🟢 Fetch Settings (GET API)
+  const fetchSettings = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("http://localhost:5000/api/settings/rate");
+      const data = await res.json();
+
+      if (data.success && data.settings) {
+        setSettings({
+          male: data.settings.male || "",
+          female: data.settings.female || "",
+          conversionRate: data.settings.conversionRate || "",
+          currencyMode: data.settings.currencyMode || "both",
+        });
+      } else {
+        setMessage("⚠️ Failed to load settings.");
       }
-    };
+    } catch (err) {
+      console.error("❌ Error fetching settings:", err);
+      setMessage("Server error while loading settings.");
+    } finally {
+      setLoading(false);
+      setTimeout(() => setMessage(""), 3000);
+    }
+  };
+
+  useEffect(() => {
     fetchSettings();
   }, []);
 
-  // 🟡 Handle Input Change
+  // 🟡 Handle Input Changes
   const handleChange = (e) => {
     const { name, value } = e.target;
     setSettings((prev) => ({ ...prev, [name]: value }));
   };
 
-  // 🔵 Save Settings to backend
+  // 🔵 Save Settings (PUT API)
   const handleSave = async () => {
     setSaving(true);
     setMessage("");
@@ -48,20 +62,22 @@ const Settings = () => {
       });
 
       const data = await res.json();
+
       if (data.success) {
         setMessage("✅ Settings updated successfully!");
       } else {
         setMessage("❌ Failed to update settings.");
       }
     } catch (err) {
+      console.error("❌ Error updating settings:", err);
       setMessage("⚠️ Server error while saving settings.");
-      console.error(err);
     } finally {
       setSaving(false);
       setTimeout(() => setMessage(""), 3000);
     }
   };
 
+  // 🌀 Loading Screen
   if (loading) {
     return (
       <div className="flex justify-center items-center h-screen">
@@ -70,8 +86,9 @@ const Settings = () => {
     );
   }
 
+  // 💡 UI
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-100 via-white to-green-100 p-6 md:p-10">
+    <div className="min-h-screen  p-6 md:p-10">
       {/* Header */}
       <motion.div
         initial={{ y: -20, opacity: 0 }}
@@ -80,13 +97,11 @@ const Settings = () => {
       >
         <div className="flex items-center gap-3 mb-2">
           <SettingsIcon className="w-10 h-10 text-blue-600 drop-shadow" />
-          <h1 className="text-4xl md:text-5xl font-extrabold bg-gradient-to-r from-blue-700 to-green-600 bg-clip-text text-transparent">
+          <h1 className="text-4xl md:text-5xl font-extrabold  text-blue-600">
             Settings Dashboard
           </h1>
         </div>
-        <p className="text-gray-600 text-lg">
-          Manage ticket prices & conversion rate easily ⚙️
-        </p>
+        
       </motion.div>
 
       {/* Settings Card */}
@@ -95,7 +110,7 @@ const Settings = () => {
         animate={{ opacity: 1, y: 0 }}
         className="bg-white/80 backdrop-blur-md rounded-3xl shadow-2xl p-8 border border-gray-200 max-w-3xl mx-auto"
       >
-        <h2 className="text-2xl font-bold text-blue-700 mb-6 text-center">
+        <h2 className="text-2xl font-bold text-blue-700 mb-6 text-center uppercase">
           🎟️ Ticket Prices & Currency Settings
         </h2>
 

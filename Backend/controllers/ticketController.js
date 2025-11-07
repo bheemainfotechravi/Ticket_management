@@ -1,3 +1,6 @@
+
+
+
 import db from "../config/db.js";
 
 // 🟢 Add Ticket
@@ -16,16 +19,31 @@ export const addTicket = async (req, res) => {
     } = req.body;
 
     if (!name || !type || !ticketPriceINR)
-      return res.status(400).json({ success: false, message: "Missing fields" });
+      return res.status(400).json({
+        success: false,
+        message: "Missing fields",
+      });
 
-    // 🧾 Format expenses
+    // 🧾 Format expenses for TEXT column — show both INR and NPR
     let expenseText = "";
+    let totalExpenseINR = 0;
+    let totalExpenseNPR = 0;
+
     if (Array.isArray(expenses)) {
-      expenseText = expenses.map((e) => `${e.name}: ₹${e.cost}`).join(", ");
+      expenseText = expenses
+        .map((e) => {
+          const costINR = Number(e.costINR || e.cost || 0);
+          const costNPR = Number(e.costNPR || Math.round(costINR * 1.6)); // 1 INR = 1.6 NPR
+          totalExpenseINR += costINR;
+          totalExpenseNPR += costNPR;
+          return `${e.name}: ₹${costINR} / ₨${costNPR}`;
+        })
+        .join(", ");
     } else if (typeof expenses === "string") {
       expenseText = expenses;
     }
 
+    // 🟢 Insert ticket
     const sql = `
       INSERT INTO tickets 
       (name, type, ticketPriceINR, totalINR, totalNPR, time, englishDate, nepaliDate, expenses)
@@ -44,6 +62,20 @@ export const addTicket = async (req, res) => {
       expenseText,
     ]);
 
+    // 🟡 If there are any expenses, insert into 'expenses' table also
+    if (totalExpenseINR > 0) {
+      const expenseSql = `
+        INSERT INTO expenses (dateEN, expenseINR, expenseNPR, details)
+        VALUES (?, ?, ?, ?)
+      `;
+      await db.query(expenseSql, [
+        englishDate,
+        totalExpenseINR,
+        totalExpenseNPR,
+        expenseText,
+      ]);
+    }
+
     res.json({
       success: true,
       message: "✅ Ticket added successfully",
@@ -51,7 +83,10 @@ export const addTicket = async (req, res) => {
     });
   } catch (err) {
     console.error("❌ Database Error:", err);
-    res.status(500).json({ success: false, message: "Database error" });
+    res.status(500).json({
+      success: false,
+      message: "Database error",
+    });
   }
 };
 
@@ -64,13 +99,16 @@ export const getTodayTickets = async (req, res) => {
 
     const formatted = results.map((t) => ({
       ...t,
-      expenses: t.expenses || "—",
+      expenses: t.expenses && t.expenses.trim() !== "" ? t.expenses : "—",
     }));
 
     res.json({ success: true, tickets: formatted });
   } catch (err) {
     console.error("❌ Error:", err);
-    res.status(500).json({ success: false, message: "Database error" });
+    res.status(500).json({
+      success: false,
+      message: "Database error",
+    });
   }
 };
 
@@ -82,7 +120,9 @@ export const getTicketById = async (req, res) => {
     const [results] = await db.query(sql, [id]);
 
     if (results.length === 0)
-      return res.status(404).json({ success: false, message: "Ticket not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Ticket not found" });
 
     const ticket = results[0];
     ticket.expenses = ticket.expenses || "—";
@@ -90,6 +130,9 @@ export const getTicketById = async (req, res) => {
     res.json({ success: true, ticket });
   } catch (err) {
     console.error("❌ Error:", err);
-    res.status(500).json({ success: false, message: "Database error" });
+    res.status(500).json({
+      success: false,
+      message: "Database error",
+    });
   }
 };

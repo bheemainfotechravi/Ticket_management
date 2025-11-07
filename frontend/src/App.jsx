@@ -2,7 +2,6 @@ import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 
-import Dashboard from "./pages/Dashboard";
 import Tickets from "./pages/Tickets";
 import Expenses from "./pages/Expenses";
 import Summary from "./pages/Summary";
@@ -15,8 +14,8 @@ const App = () => {
       <Navbar />
       <div className="p-6">
         <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/tickets" element={<Tickets />} />
+     
+          <Route path="/" element={<Tickets />} />
           <Route path="/expenses" element={<Expenses />} />
           <Route path="/summary" element={<Summary />} />
           <Route path="/history" element={<History />} />
